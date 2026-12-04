@@ -1,24 +1,36 @@
 :root {
-    --bg-main: #0d0f12;
-    --bg-card: #16191f;
-    --border-color: #252a34;
-    --text-primary: #f1f5f9;
-    --text-secondary: #8b949e;
-    --accent-green: #10b981;
-    --accent-amber: #f59e0b;
-    --accent-blue: #3b82f6;
+    --void-bg: #080412;
+    --arcane-purple-deep: #130926;
+    --arcane-purple-card: #1b0e36;
+    --veigar-violet: #9d4edd;
+    --dark-matter-magenta: #e056fd;
+    --event-horizon-cyan: #00f0ff;
+    --runeterra-gold: #d4af37;
+    --runeterra-gold-bright: #ffd166;
+    --text-arcane: #f3e8ff;
+    --text-muted: #a792c9;
+    --font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --font-tech: 'Trebuchet MS', 'Segoe UI', sans-serif;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
-    background-color: var(--bg-main);
-    color: var(--text-primary);
+    background-color: var(--void-bg);
+    /* Cielo cósmico y nebulosa púrpura de materia oscura */
+    background-image: 
+        radial-gradient(circle at 20% 25%, rgba(157, 78, 221, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(0, 240, 255, 0.12) 0%, transparent 40%),
+        radial-gradient(2px 2px at 15% 15%, var(--runeterra-gold-bright) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 72% 22%, #ffffff 50%, transparent 100%),
+        radial-gradient(2px 2px at 45% 85%, var(--veigar-violet) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 40%, var(--runeterra-gold) 50%, transparent 100%);
+    color: var(--text-arcane);
+    font-family: var(--font-tech);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -28,173 +40,265 @@ body {
 
 .dashboard {
     width: 100%;
-    max-width: 960px;
+    max-width: 1000px;
     display: flex;
     flex-direction: column;
     gap: 2rem;
 }
 
-/* Cabecera */
+/* Cabecera estilo grimorio / bastón de Veigar */
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border-color);
+    padding: 1.5rem 1.75rem;
+    background: linear-gradient(135deg, var(--arcane-purple-card) 0%, var(--arcane-purple-deep) 100%);
+    border: 2px solid var(--runeterra-gold);
+    border-radius: 14px;
+    box-shadow: 
+        0 0 25px rgba(157, 78, 221, 0.35),
+        inset 0 0 15px rgba(212, 175, 55, 0.15);
     flex-wrap: wrap;
     gap: 1rem;
+    position: relative;
 }
 
 .title-group h1 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--runeterra-gold-bright);
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.5), 0 2px 4px #000;
 }
 
 .device-id {
+    display: inline-block;
+    margin-top: 0.35rem;
     font-size: 0.85rem;
-    color: var(--text-secondary);
-    font-family: monospace;
+    font-weight: bold;
+    color: var(--dark-matter-magenta);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 8px rgba(224, 86, 253, 0.6);
 }
 
+.header-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.date-badge,
 .status-badge {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 0.4rem 0.85rem;
+    gap: 0.55rem;
+    background-color: var(--void-bg);
+    border: 1.5px solid var(--veigar-violet);
+    padding: 0.5rem 1rem;
     border-radius: 999px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-arcane);
+    box-shadow: 0 0 12px rgba(157, 78, 221, 0.3);
 }
 
 .dot {
-    width: 8px;
-    height: 8px;
-    background-color: var(--accent-green);
+    width: 10px;
+    height: 10px;
+    background-color: var(--event-horizon-cyan);
     border-radius: 50%;
-    box-shadow: 0 0 8px var(--accent-green);
+    box-shadow: 0 0 12px var(--event-horizon-cyan), 0 0 20px var(--veigar-violet);
+    animation: arcanePulse 1.8s infinite alternate;
 }
 
-/* Cuadrícula de Sensores */
+@keyframes arcanePulse {
+    from { transform: scale(0.9); box-shadow: 0 0 8px var(--event-horizon-cyan); }
+    to   { transform: scale(1.2); box-shadow: 0 0 18px var(--event-horizon-cyan), 0 0 25px var(--dark-matter-magenta); }
+}
+
+/* Cuadrícula de Sensores - Jaulas de Horizonte de Sucesos */
 .grid-sensors {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 1.5rem;
 }
 
 .card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 1.5rem;
+    background: radial-gradient(circle at top right, #26144d 0%, var(--arcane-purple-deep) 85%);
+    border: 2px solid var(--veigar-violet);
+    border-radius: 16px;
+    padding: 1.65rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    transition: border-color 0.2s ease;
+    gap: 1.15rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(157, 78, 221, 0.2);
+    transition: all 0.25s ease;
 }
 
+/* Ornamento mágico en esquina */
+.card::after {
+    content: "✦";
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 1.2rem;
+    color: var(--runeterra-gold);
+    opacity: 0.45;
+}
+
+/* Efecto al pasar el cursor: se activa el borde dorado y aura de stun */
 .card:hover {
-    border-color: #384152;
+    border-color: var(--runeterra-gold-bright);
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 
+        0 0 28px rgba(157, 78, 221, 0.65),
+        0 0 12px rgba(255, 209, 102, 0.45);
 }
 
 .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    padding-bottom: 0.65rem;
 }
 
 .sensor-name {
+    font-family: var(--font-display);
     font-size: 0.95rem;
-    color: var(--text-secondary);
-    font-weight: 500;
+    color: var(--runeterra-gold-bright);
+    font-weight: 700;
+    letter-spacing: 0.05em;
 }
 
 .sensor-tag {
-    font-size: 0.75rem;
-    font-family: monospace;
-    color: var(--text-secondary);
-    background-color: var(--bg-main);
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    border: 1px solid var(--border-color);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--event-horizon-cyan);
+    background-color: rgba(0, 240, 255, 0.1);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    text-transform: uppercase;
 }
 
 .metric {
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: 0.4rem;
 }
 
 .value {
-    font-size: 2.75rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(224, 86, 253, 0.75);
 }
 
 .unit {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--runeterra-gold);
 }
 
-/* Barras de progreso */
+/* Barras de Poder de Habilidad / Acumulaciones */
 .progress-bg {
     width: 100%;
-    height: 6px;
-    background-color: var(--bg-main);
-    border-radius: 4px;
+    height: 10px;
+    background-color: var(--void-bg);
+    border: 1px solid var(--runeterra-gold);
+    border-radius: 999px;
+    padding: 1px;
     overflow: hidden;
 }
 
 .progress-fill {
     height: 100%;
-    border-radius: 4px;
+    border-radius: 999px;
 }
 
-.temp-fill { background-color: var(--accent-amber); }
-.vib-fill  { background-color: var(--accent-green); }
-.hum-fill  { background-color: var(--accent-blue); }
+/* Estallido Primordial (Temperatura) */
+.temp-fill {
+    background: linear-gradient(90deg, #7b2cbf, #e056fd, #ffd166);
+    box-shadow: 0 0 12px #e056fd;
+}
+
+/* Materia Oscura (Vibración) */
+.vib-fill {
+    background: linear-gradient(90deg, #3a0ca3, #9d4edd, #c77dff);
+    box-shadow: 0 0 12px #9d4edd;
+}
+
+/* Horizonte de Sucesos (Humedad) */
+.hum-fill {
+    background: linear-gradient(90deg, #4361ee, #00f0ff);
+    box-shadow: 0 0 12px #00f0ff;
+}
 
 .range {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-style: italic;
 }
 
-/* Tabla de Historial */
+/* Tabla de Historial - Grimorio de Acumulaciones */
 .log-section {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 1.5rem;
+    background: linear-gradient(180deg, var(--arcane-purple-card) 0%, var(--void-bg) 100%);
+    border: 2px solid var(--runeterra-gold);
+    border-radius: 16px;
+    padding: 1.65rem;
+    box-shadow: 0 0 22px rgba(157, 78, 221, 0.25);
     overflow-x: auto;
 }
 
 .log-section h2 {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--runeterra-gold-bright);
+    margin-bottom: 1.2rem;
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+}
+
+.log-section h2::before {
+    content: "⚡ ";
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
 
 th {
-    color: var(--text-secondary);
-    font-weight: 500;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
+    font-family: var(--font-display);
+    color: var(--runeterra-gold);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-bottom: 0.85rem;
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.4);
 }
 
 td {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid #1e222b;
-    font-variant-numeric: tabular-nums;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(157, 78, 221, 0.25);
+    color: var(--text-arcane);
+    font-weight: 500;
+}
+
+tr:hover td {
+    background-color: rgba(157, 78, 221, 0.14);
 }
 
 tr:last-child td {
@@ -202,9 +306,14 @@ tr:last-child td {
 }
 
 .status-ok {
-    color: var(--accent-green);
-    background-color: rgba(16, 185, 129, 0.1);
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
+    color: var(--runeterra-gold-bright);
+    background: linear-gradient(90deg, rgba(157, 78, 221, 0.35), rgba(224, 86, 253, 0.35));
+    border: 1px solid var(--runeterra-gold);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 10px rgba(224, 86, 253, 0.35);
 }
