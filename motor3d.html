@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulación 3D - Motor Industrial ESP32</title>
+    <title>Simulación 3D Local - Motor Industrial ESP32</title>
     <style>
         :root {
             --void-bg: #080412;
@@ -16,14 +16,22 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background-color: var(--void-bg);
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(157, 78, 221, 0.18) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(0, 240, 255, 0.12) 0%, transparent 45%);
             color: var(--text-arcane);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
+            user-select: none;
         }
-        #canvas-container {
+        canvas {
+            display: block;
             width: 100vw;
             height: 100vh;
-            display: block;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
         }
         .hud-top {
             position: absolute;
@@ -38,7 +46,7 @@
             gap: 1rem;
         }
         .title-box {
-            background: rgba(19, 9, 38, 0.85);
+            background: rgba(19, 9, 38, 0.9);
             border: 1.5px solid var(--gold);
             padding: 12px 20px;
             border-radius: 12px;
@@ -73,12 +81,12 @@
             position: absolute;
             bottom: 24px;
             left: 24px;
-            background: rgba(19, 9, 38, 0.88);
+            background: rgba(19, 9, 38, 0.92);
             border: 1.5px solid var(--veigar-violet);
             padding: 16px 20px;
             border-radius: 14px;
-            width: 290px;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+            width: 295px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.85);
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -105,8 +113,8 @@
 
     <div class="hud-top">
         <div class="title-box">
-            <h1>Gemelo Digital 3D · Motor Trifásico</h1>
-            <p>Arrastra para rotar · Rueda para zoom · Nodo ESP32-WROOM-01</p>
+            <h1>Gemelo Digital 3D Local · Motor ESP32</h1>
+            <p>100% Offline · Arrastra para rotar · Rueda para zoom</p>
         </div>
         <a href="index.html" class="btn-back">← Volver al Panel Principal</a>
     </div>
@@ -126,187 +134,234 @@
         </div>
     </div>
 
-    <div id="canvas-container"></div>
+    <canvas id="scene"></canvas>
 
-    <!-- Three.js y OrbitControls desde CDN -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
+    <script>
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
         }
-    </script>
+        window.addEventListener('resize', resize);
+        resize();
 
-    <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-        const container = document.getElementById('canvas-container');
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x080412, 0.045);
-
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(5.5, 3.8, 6.5);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
-        container.appendChild(renderer.domElement);
-
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-
-        // Iluminación temática (Dorado + Violeta + Cian)
-        scene.add(new THREE.AmbientLight(0x4a2c82, 1.4));
-        const keyLight = new THREE.PointLight(0xffd166, 25, 25);
-        keyLight.position.set(5, 6, 5);
-        scene.add(keyLight);
-
-        const arcaneLight = new THREE.PointLight(0x00f0ff, 20, 20);
-        arcaneLight.position.set(-5, 3, -4);
-        scene.add(arcaneLight);
-
-        // Suelo con retícula arcana
-        const grid = new THREE.GridHelper(20, 20, 0x9d4edd, 0x1b0e36);
-        grid.position.y = -1.65;
-        scene.add(grid);
-
-        // Grupo principal del motor
-        const motorGroup = new THREE.Group();
-        scene.add(motorGroup);
-
-        // Materiales
-        const housingMat = new THREE.MeshStandardMaterial({
-            color: 0x24124d,
-            metalness: 0.75,
-            roughness: 0.3,
-            emissive: 0x1a0536,
-            emissiveIntensity: 0.5
-        });
-        const finMat = new THREE.MeshStandardMaterial({
-            color: 0x3c1e7a,
-            metalness: 0.8,
-            roughness: 0.25
-        });
-        const goldMat = new THREE.MeshStandardMaterial({
-            color: 0xd4af37,
-            metalness: 0.9,
-            roughness: 0.2
-        });
-        const shaftMat = new THREE.MeshStandardMaterial({
-            color: 0x00f0ff,
-            metalness: 0.85,
-            roughness: 0.15,
-            emissive: 0x006680,
-            emissiveIntensity: 0.4
-        });
-
-        // Carcasa cilíndrica del estator
-        const statorGeo = new THREE.CylinderGeometry(1.3, 1.3, 3.2, 32);
-        statorGeo.rotateZ(Math.PI / 2);
-        const stator = new THREE.Mesh(statorGeo, housingMat);
-        motorGroup.add(stator);
-
-        // Aletas de disipación térmica
-        for (let i = -1.3; i <= 1.3; i += 0.22) {
-            const finGeo = new THREE.CylinderGeometry(1.45, 1.45, 0.07, 32);
-            finGeo.rotateZ(Math.PI / 2);
-            const fin = new THREE.Mesh(finGeo, finMat);
-            fin.position.x = i;
-            motorGroup.add(fin);
-        }
-
-        // Tapas frontal y trasera con borde dorado
-        [-1.65, 1.65].forEach(xPos => {
-            const capGeo = new THREE.CylinderGeometry(1.32, 1.32, 0.15, 32);
-            capGeo.rotateZ(Math.PI / 2);
-            const cap = new THREE.Mesh(capGeo, goldMat);
-            cap.position.x = xPos;
-            motorGroup.add(cap);
-        });
-
-        // Caja de conexiones superior (donde iría la ESP32)
-        const boxGeo = new THREE.BoxGeometry(1.1, 0.65, 1.1);
-        const terminalBox = new THREE.Mesh(boxGeo, housingMat);
-        terminalBox.position.set(0, 1.55, 0);
-        motorGroup.add(terminalBox);
-
-        const boxLid = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.1, 1.16), goldMat);
-        boxLid.position.set(0, 1.9, 0);
-        motorGroup.add(boxLid);
-
-        // Base de montaje
-        const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.25, 2.6), goldMat);
-        base.position.set(0, -1.5, 0);
-        motorGroup.add(base);
-
-        // Eje rotatorio (Rotor)
-        const rotorGroup = new THREE.Group();
-        const shaftGeo = new THREE.CylinderGeometry(0.32, 0.32, 4.8, 24);
-        shaftGeo.rotateZ(Math.PI / 2);
-        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
-        rotorGroup.add(shaft);
-
-        // Aspas / indicador visual de giro en la punta del eje
-        const bladeGeo = new THREE.BoxGeometry(0.15, 1.1, 0.22);
-        const blade1 = new THREE.Mesh(bladeGeo, goldMat);
-        blade1.position.x = 2.3;
-        const blade2 = blade1.clone();
-        blade2.rotation.x = Math.PI / 2;
-        rotorGroup.add(blade1, blade2);
-
-        motorGroup.add(rotorGroup);
-
-        // Controles interactivos
-        const rpmSlider = document.getElementById('rpm-slider');
-        const tempSlider = document.getElementById('temp-slider');
-        const vibSlider = document.getElementById('vib-slider');
-
+        // Variables de simulación
         let rpm = 1750;
         let temp = 68.4;
         let vib = 2.15;
 
-        rpmSlider.addEventListener('input', e => {
+        document.getElementById('rpm-slider').addEventListener('input', e => {
             rpm = parseFloat(e.target.value);
             document.getElementById('rpm-val').textContent = `${rpm} RPM`;
         });
-        tempSlider.addEventListener('input', e => {
+        document.getElementById('temp-slider').addEventListener('input', e => {
             temp = parseFloat(e.target.value);
             document.getElementById('temp-val').textContent = `${temp.toFixed(1)} °C`;
-            // Cambia el brillo térmico de la carcasa
-            const heatRatio = Math.max(0, (temp - 40) / 70);
-            housingMat.emissive.setHSL(0.78 - heatRatio * 0.78, 0.9, 0.25 + heatRatio * 0.25);
         });
-        vibSlider.addEventListener('input', e => {
+        document.getElementById('vib-slider').addEventListener('input', e => {
             vib = parseFloat(e.target.value);
             document.getElementById('vib-val').textContent = `${vib.toFixed(2)} mm/s`;
         });
 
-        // Bucle de animación
-        const clock = new THREE.Clock();
-        function animate() {
-            requestAnimationFrame(animate);
-            const delta = clock.getDelta();
+        // Controles de cámara orbital con mouse
+        let rotY = -0.55;
+        let rotX = 0.35;
+        let zoom = 1.0;
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
 
-            // Rotación proporcional a las RPM
-            rotorGroup.rotation.x += (rpm / 60) * Math.PI * 2 * delta * 0.15;
-
-            // Simulación de vibración física según mm/s
-            const shake = vib * 0.008;
-            motorGroup.position.y = (Math.random() - 0.5) * shake;
-            motorGroup.position.z = (Math.random() - 0.5) * shake;
-
-            controls.update();
-            renderer.render(scene, camera);
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+        canvas.addEventListener('mousedown', e => {
+            isDragging = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
         });
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', e => {
+            if (!isDragging) return;
+            rotY += (e.clientX - prevX) * 0.007;
+            rotX += (e.clientY - prevY) * 0.007;
+            rotX = Math.max(-1.3, Math.min(1.3, rotX));
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            zoom += e.deltaY * -0.0008;
+            zoom = Math.max(0.45, Math.min(2.2, zoom));
+        }, { passive: false });
+
+        // Función de proyección 3D -> 2D con rotación orbital
+        function project(x, y, z, shakeX = 0, shakeY = 0) {
+            x += shakeX;
+            y += shakeY;
+
+            // Rotación en Y
+            const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+            let x1 = x * cosY - z * sinY;
+            let z1 = z * cosY + x * sinY;
+
+            // Rotación en X
+            const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+            let y2 = y * cosX - z1 * sinX;
+            let z2 = z1 * cosX + y * sinX;
+
+            // Perspectiva
+            const fov = 550 * zoom;
+            const distance = 9.5;
+            const scale = fov / (distance + z2);
+
+            return {
+                x: width / 2 + x1 * scale,
+                y: height / 2 + y2 * scale,
+                z: z2,
+                scale: scale
+            };
+        }
+
+        // Dibuja un anillo 3D en el eje X
+        function drawRing3D(xPos, radius, segments, color, lineWidth, shakeX, shakeY, rotorAngle = 0, spokes = false) {
+            const pts = [];
+            for (let i = 0; i <= segments; i++) {
+                const theta = (i / segments) * Math.PI * 2 + rotorAngle;
+                const y = Math.cos(theta) * radius;
+                const z = Math.sin(theta) * radius;
+                pts.push(project(xPos, y, z, shakeX, shakeY));
+            }
+
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            pts.forEach((p, idx) => {
+                if (idx === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+
+            if (spokes) {
+                for (let s = 0; s < 4; s++) {
+                    const idx = Math.floor((s / 4) * segments);
+                    const center = project(xPos, 0, 0, shakeX, shakeY);
+                    ctx.beginPath();
+                    ctx.moveTo(center.x, center.y);
+                    ctx.lineTo(pts[idx].x, pts[idx].y);
+                    ctx.stroke();
+                }
+            }
+            return pts;
+        }
+
+        // Dibuja un prisma rectangular 3D (para base y caja ESP32)
+        function drawBox3D(cx, cy, cz, w, h, d, strokeColor, fillColor, shakeX, shakeY) {
+            const hw = w / 2, hh = h / 2, hd = d / 2;
+            const vertices = [
+                [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
+                [-hw, -hh,  hd], [hw, -hh,  hd], [hw, hh,  hd], [-hw, hh,  hd]
+            ].map(v => project(cx + v[0], cy + v[1], cz + v[2], shakeX, shakeY));
+
+            const edges = [
+                [0,1],[1,2],[2,3],[3,0],
+                [4,5],[5,6],[6,7],[7,4],
+                [0,4],[1,5],[2,6],[3,7]
+            ];
+
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.6;
+            edges.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(vertices[a].x, vertices[a].y);
+                ctx.lineTo(vertices[b].x, vertices[b].y);
+                ctx.stroke();
+            });
+        }
+
+        let rotorAngle = 0;
+        let lastTime = performance.now();
+
+        function render(now) {
+            const dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Vibración proporcional a mm/s
+            const shakeMag = vib * 0.012;
+            const shakeX = (Math.random() - 0.5) * shakeMag;
+            const shakeY = (Math.random() - 0.5) * shakeMag;
+
+            // Color dinámico del estator según temperatura (Violeta frío -> Magenta/Ámbar caliente)
+            const heatRatio = Math.max(0, Math.min(1, (temp - 35) / 70));
+            const r = Math.round(157 + heatRatio * 98);
+            const g = Math.round(78 + heatRatio * 95);
+            const b = Math.round(221 - heatRatio * 170);
+            const statorColor = `rgb(${r}, ${g}, ${b})`;
+            const statorGlow = `rgba(${r}, ${g}, ${b}, 0.25)`;
+
+            // 1. Retícula del suelo
+            ctx.strokeStyle = 'rgba(157, 78, 221, 0.18)';
+            ctx.lineWidth = 1;
+            const gridSize = 6;
+            for (let i = -gridSize; i <= gridSize; i += 1.5) {
+                const p1 = project(i, 1.85, -gridSize);
+                const p2 = project(i, 1.85, gridSize);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+                const p3 = project(-gridSize, 1.85, i);
+                const p4 = project(gridSize, 1.85, i);
+                ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+            }
+
+            // 2. Base de montaje dorada
+            drawBox3D(0, 1.65, 0, 2.8, 0.25, 2.5, '#ffd166', null, shakeX, shakeY);
+
+            // 3. Carcasa principal y aletas de refrigeración del motor
+            const segments = 28;
+            const frontRing = drawRing3D(-1.6, 1.25, segments, '#ffd166', 2.2, shakeX, shakeY);
+            const backRing  = drawRing3D(1.6, 1.25, segments, '#ffd166', 2.2, shakeX, shakeY);
+
+            // Líneas longitudinales de la carcasa
+            ctx.strokeStyle = statorGlow;
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < segments; i += 2) {
+                ctx.beginPath();
+                ctx.moveTo(frontRing[i].x, frontRing[i].y);
+                ctx.lineTo(backRing[i].x, backRing[i].y);
+                ctx.stroke();
+            }
+
+            // Aletas térmicas intermedias
+            for (let x = -1.3; x <= 1.3; x += 0.26) {
+                drawRing3D(x, 1.38, segments, statorColor, 1.5, shakeX, shakeY);
+            }
+
+            // 4. Caja superior de control (Nodo ESP32)
+            drawBox3D(0, -1.62, 0, 1.15, 0.65, 1.15, '#00f0ff', null, shakeX, shakeY);
+            drawBox3D(0, -2.0, 0, 1.22, 0.08, 1.22, '#ffd166', null, shakeX, shakeY);
+
+            // 5. Eje rotatorio y aspas (animadas según RPM)
+            rotorAngle += (rpm / 60) * Math.PI * 2 * dt * 0.25;
+
+            const shaftFront = drawRing3D(-2.45, 0.28, 16, '#00f0ff', 2, shakeX, shakeY, rotorAngle, true);
+            const shaftBack  = drawRing3D(2.45, 0.28, 16, '#00f0ff', 2, shakeX, shakeY, rotorAngle, true);
+
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < 16; i += 2) {
+                ctx.beginPath();
+                ctx.moveTo(shaftFront[i].x, shaftFront[i].y);
+                ctx.lineTo(shaftBack[i].x, shaftBack[i].y);
+                ctx.stroke();
+            }
+
+            // Aspas del ventilador trasero en rotación
+            drawRing3D(2.25, 0.95, 12, '#e056fd', 2.2, shakeX, shakeY, rotorAngle, true);
+
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
     </script>
 </body>
 </html>
