@@ -317,3 +317,24 @@ tr:last-child td {
     letter-spacing: 0.05em;
     box-shadow: 0 0 10px rgba(224, 86, 253, 0.35);
 }
+.btn-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--veigar-violet), var(--dark-matter-magenta));
+    color: #ffffff;
+    border: 1.5px solid var(--runeterra-gold-bright);
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 14px rgba(224, 86, 253, 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-3d:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 22px rgba(255, 209, 102, 0.75);
+}
