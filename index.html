@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemetría Motor - ESP32</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="dashboard">
+        <header class="header">
+            <div class="title-group">
+                <h1>Monitor de Motor Industrial</h1>
+                <span class="device-id">Nodo: ESP32-WROOM-01</span>
+            </div>
+            <div class="status-badge">
+                <span class="dot"></span>
+                <span>En línea (Simulado)</span>
+            </div>
+        </header>
+
+        <section class="grid-sensors">
+            <!-- Tarjeta Temperatura -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="sensor-name">Temperatura</span>
+                    <span class="sensor-tag">NTC / DS18B20</span>
+                </div>
+                <div class="metric">
+                    <span class="value">68.4</span>
+                    <span class="unit">°C</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill temp-fill" style="width: 68%;"></div>
+                </div>
+                <p class="range">Rango óptimo: 40°C - 85°C</p>
+            </article>
+
+            <!-- Tarjeta Vibraciones -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="sensor-name">Vibración RMS</span>
+                    <span class="sensor-tag">MPU6050</span>
+                </div>
+                <div class="metric">
+                    <span class="value">2.15</span>
+                    <span class="unit">mm/s</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill vib-fill" style="width: 35%;"></div>
+                </div>
+                <p class="range">Umbral alerta: > 4.5 mm/s</p>
+            </article>
+
+            <!-- Tarjeta Humedad -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="sensor-name">Humedad Ambiente</span>
+                    <span class="sensor-tag">DHT22</span>
+                </div>
+                <div class="metric">
+                    <span class="value">46.0</span>
+                    <span class="unit">%</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill hum-fill" style="width: 46%;"></div>
+                </div>
+                <p class="range">Condensación: Baja</p>
+            </article>
+        </section>
+
+        <section class="log-section">
+            <h2>Últimas Lecturas Registradas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Temperatura</th>
+                        <th>Vibración</th>
+                        <th>Humedad</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>11:25:10</td>
+                        <td>68.4 °C</td>
+                        <td>2.15 mm/s</td>
+                        <td>46.0 %</td>
+                        <td><span class="status-ok">Normal</span></td>
+                    </tr>
+                    <tr>
+                        <td>11:25:05</td>
+                        <td>68.1 °C</td>
+                        <td>2.10 mm/s</td>
+                        <td>46.2 %</td>
+                        <td><span class="status-ok">Normal</span></td>
+                    </tr>
+                    <tr>
+                        <td>11:25:00</td>
+                        <td>67.9 °C</td>
+                        <td>2.18 mm/s</td>
+                        <td>46.5 %</td>
+                        <td><span class="status-ok">Normal</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>
